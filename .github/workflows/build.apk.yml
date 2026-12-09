@@ -1,0 +1,79 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build web bundle
+        run: npm run build:web
+
+      - name: Add and sync Android project
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
+
+      - name: Generate launcher icons from assets/icon.png
+        run: |
+          if [ -f assets/icon.png ]; then
+            declare -A S=( [mdpi]=48 [hdpi]=72 [xhdpi]=96 [xxhdpi]=144 [xxxhdpi]=192 )
+            declare -A F=( [mdpi]=108 [hdpi]=162 [xhdpi]=216 [xxhdpi]=324 [xxxhdpi]=432 )
+            for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+              dir=android/app/src/main/res/mipmap-$d
+              convert assets/icon.png -resize ${S[$d]}x${S[$d]} $dir/ic_launcher.png
+              cp $dir/ic_launcher.png $dir/ic_launcher_round.png
+              convert assets/icon.png -resize ${F[$d]}x${F[$d]} $dir/ic_launcher_foreground.png
+            done
+            sed -i 's#<color name="ic_launcher_background">[^<]*</color>#<color name="ic_launcher_background">\#02040A</color>#' \
+              android/app/src/main/res/values/ic_launcher_background.xml || true
+          else
+            echo "assets/icon.png tidak ditemukan, memakai ikon default."
+          fi
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk ORBIX-AI-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ORBIX-AI-debug-apk
+          path: ORBIX-AI-debug.apk
+          retention-days: 14
