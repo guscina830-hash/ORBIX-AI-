@@ -1,0 +1,16 @@
+{
+  "name": "orbix-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ORBIX AI - Personal AI Workspace",
+  "scripts": {
+    "build:web": "mkdir -p www && cp index.html styles.css app.js sw.js manifest.webmanifest www/ && cp -r assets www/"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.1.2",
+    "@capacitor/core": "6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.1.2"
+  }
+}
