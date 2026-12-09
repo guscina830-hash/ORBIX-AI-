@@ -4,7 +4,7 @@
   "private": true,
   "description": "ORBIX AI - Personal AI Workspace",
   "scripts": {
-    "build:web": "mkdir -p www && cp index.html styles.css app.js sw.js manifest.webmanifest www/ && cp -r assets www/"
+    "build:web": "mkdir -p www && cp index.html styles.css app.js sw.js manifest.webmanifest www/ && if [ -d assets ]; then cp -r assets www/; fi"
   },
   "dependencies": {
     "@capacitor/android": "6.1.2",
