@@ -28,8 +28,15 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(ls -d $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager | head -n1)"
+          fi
+          echo "Using: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Install ImageMagick
         run: sudo apt-get update && sudo apt-get install -y imagemagick
@@ -51,29 +58,4 @@ jobs:
             declare -A S=( [mdpi]=48 [hdpi]=72 [xhdpi]=96 [xxhdpi]=144 [xxxhdpi]=192 )
             declare -A F=( [mdpi]=108 [hdpi]=162 [xhdpi]=216 [xxhdpi]=324 [xxxhdpi]=432 )
             for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-              dir=android/app/src/main/res/mipmap-$d
-              convert assets/icon.png -resize ${S[$d]}x${S[$d]} $dir/ic_launcher.png
-              cp $dir/ic_launcher.png $dir/ic_launcher_round.png
-              convert assets/icon.png -resize ${F[$d]}x${F[$d]} $dir/ic_launcher_foreground.png
-            done
-            sed -i 's#<color name="ic_launcher_background">[^<]*</color>#<color name="ic_launcher_background">\#02040A</color>#' \
-              android/app/src/main/res/values/ic_launcher_background.xml || true
-          else
-            echo "assets/icon.png tidak ditemukan, memakai ikon default."
-          fi
-
-      - name: Build debug APK
-        working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-
-      - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk ORBIX-AI-debug.apk
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ORBIX-AI-debug-apk
-          path: ORBIX-AI-debug.apk
-          retention-days: 14
+              dir=andr
