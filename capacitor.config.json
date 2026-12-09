@@ -1,0 +1,12 @@
+{
+  "appId": "com.orbix.ai",
+  "appName": "ORBIX AI",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#02040a",
+    "allowMixedContent": false
+  }
+}
