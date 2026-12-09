@@ -52,10 +52,33 @@ jobs:
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
 
-      - name: Generate launcher icons from assets/icon.png
+            - name: Generate launcher icons from assets/icon.png
+        shell: bash
         run: |
-          if [ -f assets/icon.png ]; then
-            declare -A S=( [mdpi]=48 [hdpi]=72 [xhdpi]=96 [xxhdpi]=144 [xxxhdpi]=192 )
-            declare -A F=( [mdpi]=108 [hdpi]=162 [xhdpi]=216 [xxhdpi]=324 [xxxhdpi]=432 )
-            for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-              dir=andr
+          if [ ! -f assets/icon.png ]; then
+            echo "assets/icon.png tidak ditemukan, memakai ikon default."
+            exit 0
+          fi
+          R=android/app/src/main/res
+          convert assets/icon.png -resize 48x48 $R/mipmap-mdpi/ic_launcher.png
+          convert assets/icon.png -resize 72x72 $R/mipmap-hdpi/ic_launcher.png
+          convert assets/icon.png -resize 96x96 $R/mipmap-xhdpi/ic_launcher.png
+          convert assets/icon.png -resize 144x144 $R/mipmap-xxhdpi/ic_launcher.png
+          convert assets/icon.png -resize 192x192 $R/mipmap-xxxhdpi/ic_launcher.png
+          cp $R/mipmap-mdpi/ic_launcher.png $R/mipmap-mdpi/ic_launcher_round.png
+          cp $R/mipmap-hdpi/ic_launcher.png $R/mipmap-hdpi/ic_launcher_round.png
+          cp $R/mipmap-xhdpi/ic_launcher.png $R/mipmap-xhdpi/ic_launcher_round.png
+          cp $R/mipmap-xxhdpi/ic_launcher.png $R/mipmap-xxhdpi/ic_launcher_round.png
+          cp $R/mipmap-xxxhdpi/ic_launcher.png $R/mipmap-xxxhdpi/ic_launcher_round.png
+          convert assets/icon.png -resize 108x108 $R/mipmap-mdpi/ic_launcher_foreground.png
+          convert assets/icon.png -resize 162x162 $R/mipmap-hdpi/ic_launcher_foreground.png
+          convert assets/icon.png -resize 216x216 $R/mipmap-xhdpi/ic_launcher_foreground.png
+          convert assets/icon.png -resize 324x324 $R/mipmap-xxhdpi/ic_launcher_foreground.png
+          convert assets/icon.png -resize 432x432 $R/mipmap-xxxhdpi/ic_launcher_foreground.png
+          cat > $R/values/ic_launcher_background.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_launcher_background">#02040A</color>
+          </resources>
+          EOF
+          echo "Ikon launcher berhasil dibuat."
